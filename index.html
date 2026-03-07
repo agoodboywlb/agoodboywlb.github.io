@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>怎么快速删除个人 fork 的仓库 - jiabubu.me</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f6f8fa;
+      color: #24292e;
+      line-height: 1.7;
+    }
+    header {
+      background: #24292e;
+      color: #fff;
+      padding: 1rem 2rem;
+    }
+    header a { color: #fff; text-decoration: none; font-size: 1.2rem; font-weight: 600; }
+    main {
+      max-width: 800px;
+      margin: 2.5rem auto;
+      padding: 0 1.5rem;
+    }
+    article {
+      background: #fff;
+      border: 1px solid #e1e4e8;
+      border-radius: 6px;
+      padding: 2rem 2.5rem;
+    }
+    h1 { font-size: 1.75rem; margin-bottom: 0.4rem; }
+    .meta { color: #586069; font-size: 0.875rem; margin-bottom: 1.8rem; }
+    h2 { font-size: 1.2rem; margin: 1.8rem 0 0.8rem; border-left: 4px solid #0366d6; padding-left: 0.75rem; }
+    p { margin-bottom: 1rem; }
+    ol, ul { margin: 0.5rem 0 1rem 1.5rem; }
+    li { margin-bottom: 0.4rem; }
+    code {
+      background: #f1f3f5;
+      border: 1px solid #e1e4e8;
+      border-radius: 3px;
+      padding: 0.15em 0.4em;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.9em;
+    }
+    pre {
+      background: #f6f8fa;
+      border: 1px solid #e1e4e8;
+      border-radius: 6px;
+      padding: 1rem 1.25rem;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+    pre code { background: none; border: none; padding: 0; font-size: 0.875rem; }
+    .tip {
+      background: #f1f8ff;
+      border: 1px solid #c8e1ff;
+      border-radius: 6px;
+      padding: 0.8rem 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+    .warn {
+      background: #fff5b1;
+      border: 1px solid #f9c513;
+      border-radius: 6px;
+      padding: 0.8rem 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: #586069;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/">jiabubu.me</a>
+  </header>
+
+  <main>
+    <article>
+      <h1>怎么快速删除个人 fork 的仓库</h1>
+      <p class="meta">2026-03-07 &nbsp;·&nbsp; GitHub 技巧</p>
+
+      <p>
+        在日常使用 GitHub 的过程中，我们经常会 fork 一些开源项目来学习或贡献代码。
+        时间久了，个人账号里会积累大量已经用不到的 fork 仓库，使主页显得凌乱。
+        本文介绍几种快速批量删除个人 fork 仓库的方法。
+      </p>
+
+      <h2>方法一：通过 GitHub 网页手动删除（单个仓库）</h2>
+      <ol>
+        <li>打开需要删除的 fork 仓库页面。</li>
+        <li>点击顶部导航栏的 <strong>Settings</strong>（设置）选项卡。</li>
+        <li>滚动到页面最底部，找到 <strong>Danger Zone</strong>（危险区域）。</li>
+        <li>点击 <strong>Delete this repository</strong>。</li>
+        <li>在弹出的确认框中输入仓库的全名（格式：<code>用户名/仓库名</code>），然后点击确认删除。</li>
+      </ol>
+      <div class="warn">
+        ⚠️ 删除操作不可逆，请确认该仓库中没有你需要保留的代码或提交记录。
+      </div>
+
+      <h2>方法二：使用 GitHub CLI 批量删除</h2>
+      <p>
+        如果你有大量 fork 仓库需要清理，可以借助官方命令行工具
+        <a href="https://cli.github.com/" target="_blank" rel="noopener">GitHub CLI（gh）</a>
+        快速批量操作。
+      </p>
+
+      <p><strong>1. 安装并登录 GitHub CLI</strong></p>
+      <pre><code># macOS
+brew install gh
+
+# Windows（使用 winget）
+winget install --id GitHub.cli
+
+# 登录
+gh auth login</code></pre>
+
+      <p><strong>2. 列出所有 fork 仓库</strong></p>
+      <pre><code>gh repo list --fork --json nameWithOwner -q '.[].nameWithOwner'</code></pre>
+
+      <p><strong>3. 批量删除所有 fork 仓库</strong></p>
+      <pre><code>gh repo list --fork --json nameWithOwner -q '.[].nameWithOwner' \
+  | xargs -I {} gh repo delete {} --yes</code></pre>
+
+      <div class="tip">
+        💡 建议先运行第 2 步，仔细查看列表，确认无误后再执行删除命令。
+      </div>
+
+      <p>也可以加上 <code>--limit</code> 参数限制获取数量，避免误操作：</p>
+      <pre><code># 先预览前 10 个 fork
+gh repo list --fork --limit 10 --json nameWithOwner -q '.[].nameWithOwner'</code></pre>
+
+      <h2>方法三：使用 GitHub REST API 批量删除</h2>
+      <p>
+        如果不方便安装 CLI，也可以直接调用
+        <a href="https://docs.github.com/en/rest/repos/repos#delete-a-repository" target="_blank" rel="noopener">GitHub REST API</a>
+        来删除仓库。
+      </p>
+      <p><strong>1. 生成 Personal Access Token（PAT）</strong></p>
+      <p>
+        访问 <code>GitHub → Settings → Developer settings → Personal access tokens</code>，
+        创建一个拥有 <code>delete_repo</code> 权限的 token。
+      </p>
+
+      <p><strong>2. 获取所有 fork 仓库列表</strong></p>
+      <pre><code>curl -H "Authorization: token &lt;YOUR_TOKEN&gt;" \
+  "https://api.github.com/user/repos?type=forks&per_page=100" \
+  | python3 -c "import sys,json; [print(r['full_name']) for r in json.load(sys.stdin)]"</code></pre>
+
+      <p><strong>3. 逐个删除</strong></p>
+      <pre><code>curl -X DELETE \
+  -H "Authorization: token &lt;YOUR_TOKEN&gt;" \
+  "https://api.github.com/repos/&lt;owner&gt;/&lt;repo&gt;"</code></pre>
+
+      <div class="warn">
+        ⚠️ 请妥善保管你的 Personal Access Token，不要将其提交到任何公开仓库。
+      </div>
+
+      <h2>小结</h2>
+      <ul>
+        <li>只需删除 <strong>1～2 个</strong>仓库：直接用网页 Settings → Danger Zone。</li>
+        <li>需要删除 <strong>多个</strong>仓库：推荐使用 <strong>GitHub CLI</strong>，操作最简便。</li>
+        <li>无法安装 CLI 的环境：使用 <strong>REST API</strong> + curl 脚本完成批量清理。</li>
+      </ul>
+    </article>
+  </main>
+
+  <footer>
+    &copy; 2026 jiabubu.me
+  </footer>
+</body>
+</html>
